@@ -7,7 +7,9 @@ type Service = { id: string; title: string; description: string; price: number; 
 
 const icons: Record<string, string> = { cleaning: "🧹", repairs: "🔧", moving: "🚚", gardening: "🌿", beauty: "💇", tutoring: "📚", "pet-care": "🐾" };
 
-export default function HomeScreen() {
+type HomeScreenProps = { onOpenAuth: (accountType: "customer" | "provider") => void };
+
+export default function HomeScreen({ onOpenAuth }: HomeScreenProps) {
   const [search, setSearch] = useState("");
   const [categories, setCategories] = useState<Category[]>([]);
   const [services, setServices] = useState<Service[]>([]);
@@ -42,7 +44,7 @@ export default function HomeScreen() {
     <View style={styles.header}>
       <View style={styles.logo}><Text style={styles.logoText}>H</Text></View>
       <View style={{ flex: 1, marginLeft: 10 }}><Text style={styles.brand}>HelpNearby</Text><Text style={styles.tagline}>Local help. Wherever you are.</Text></View>
-      <TouchableOpacity style={styles.outlineButton} onPress={() => Alert.alert("Accounts", "Customer and provider sign-in is the next feature being connected.")}><Text style={styles.greenText}>Sign in</Text></TouchableOpacity>
+      <TouchableOpacity style={styles.outlineButton} onPress={() => onOpenAuth("customer")}><Text style={styles.greenText}>Sign in</Text></TouchableOpacity>
     </View>
     <View style={styles.hero}>
       <Text style={styles.eyebrow}>YOUR NEIGHBOURHOOD, CONNECTED</Text>
@@ -59,7 +61,7 @@ export default function HomeScreen() {
     {!!error && isSupabaseConfigured && <Text style={styles.error}>{error}</Text>}
     {!loading && filtered.length === 0 && <View style={styles.empty}><Text style={styles.sectionTitle}>No services listed yet</Text><Text style={styles.muted}>{search || categoryId ? "Try another search or category." : "Published provider services will appear here."}</Text></View>}
     {filtered.map(s => <View key={s.id} style={styles.service}><View style={styles.serviceRow}><Text style={styles.serviceTitle}>{s.title}</Text><Text style={styles.price}>{s.currency.trim()} {Number(s.price).toLocaleString()}</Text></View><Text style={styles.description}>{s.description}</Text><Text style={styles.muted}>{[s.city, s.region, s.country].filter(Boolean).join(", ") || "Location not specified"}</Text><Text style={styles.pricing}>{s.pricing_type.replaceAll("_", " ")}</Text></View>)}
-    <TouchableOpacity style={styles.provider} onPress={() => Alert.alert("Become a provider", "Provider registration and service publishing are coming next.")}><View style={{ flex: 1 }}><Text style={styles.providerTitle}>Share your skills.</Text><Text style={styles.providerBody}>Connect with people who need your services.</Text><Text style={styles.providerLink}>Become a provider  →</Text></View><Text style={{ fontSize: 40 }}>🤝</Text></TouchableOpacity>
+    <TouchableOpacity style={styles.provider} onPress={() => onOpenAuth("provider")}><View style={{ flex: 1 }}><Text style={styles.providerTitle}>Share your skills.</Text><Text style={styles.providerBody}>Connect with people who need your services.</Text><Text style={styles.providerLink}>Become a provider  →</Text></View><Text style={{ fontSize: 40 }}>🤝</Text></TouchableOpacity>
     <Text style={styles.footer}>HELPNEARBY  •  LOCAL COMMUNITIES, GLOBAL CONNECTIONS</Text>
   </ScrollView>;
 }
