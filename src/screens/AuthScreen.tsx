@@ -22,7 +22,7 @@ export default function AuthScreen({ onBack, onAuthenticated, initialAccountType
     if (!targetEmail) { Alert.alert("Email required", "Enter your email address first."); return; }
     setResending(true);
     try {
-      const { error } = await supabase.auth.resend({ type: "signup", email: targetEmail });
+      const { error } = await supabase.auth.resend({ type: "signup", email: targetEmail, options: { emailRedirectTo: "https://helpnearby-charles-ea15.vercel.app" } });
       if (error) throw error;
       setVerificationEmail(targetEmail);
       Alert.alert("Email requested", "A new verification email has been requested. Check your inbox and spam folder.");
@@ -51,7 +51,7 @@ export default function AuthScreen({ onBack, onAuthenticated, initialAccountType
         const { data, error } = await supabase.auth.signUp({
           email: cleanEmail,
           password,
-          options: { data: { display_name: name.trim(), account_type: accountType } },
+          options: { data: { display_name: name.trim(), account_type: accountType }, emailRedirectTo: "https://helpnearby-charles-ea15.vercel.app" },
         });
         if (error) throw error;
         if (data.session) {
