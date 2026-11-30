@@ -26,15 +26,27 @@ export default function ProfileScreen({ onBack, onSignedOut, onManageServices }:
       if (!supabase) { setLoading(false); return; }
       const { data: auth, error: authError } = await supabase.auth.getUser();
       if (authError || !auth.user) { if (active) { setLoading(false); Alert.alert("Sign in required", "Please sign in to view your account."); onSignedOut(); } return; }
-      const { data, error } = await supabase.from("profiles").select("id,display_name,account_type,phone,bio,city,region,country").eq("id", auth.user.id).single();
+      const profileFields = "id,display_name,account_type,phone,bio,city,region,country";
+      const { data, error } = await supabase.from("profiles").select(profileFields).eq("id", auth.user.id).maybeSingle();
       if (!active) return;
-      if (error) Alert.alert("Profile unavailable", error.message);
-      if (data) {
-        const p = data as Profile; setProfile(p); setName(p.display_name ?? ""); setPhone(p.phone ?? ""); setBio(p.bio ?? "");
-        setCity(p.city ?? ""); setRegion(p.region ?? ""); setCountry(p.country ?? "");
+      if (error) throw error;
+      let resolvedProfile = data;
+      // Recover gracefully if an older or interrupted signup did not create its profile row.
+      if (!resolvedProfile) {
+        const metadata = auth.user.user_metadata ?? {};
+        const fallbackName = String(metadata.display_name ?? metadata.full_name ?? auth.user.email?.split("@")[0] ?? "HelpNearby member").trim().slice(0, 80) || "HelpNearby member";
+        const fallbackType = metadata.account_type === "provider" ? "provider" : "customer";
+        const { data: created, error: createError } = await supabase.from("profiles").upsert({
+          id: auth.user.id, display_name: fallbackName, account_type: fallbackType,
+        }, { onConflict: "id" }).select(profileFields).single();
+        if (createError) throw createError;
+        resolvedProfile = created;
       }
+      const p = resolvedProfile as Profile;
+      setProfile(p); setName(p.display_name ?? ""); setPhone(p.phone ?? ""); setBio(p.bio ?? "");
+      setCity(p.city ?? ""); setRegion(p.region ?? ""); setCountry(p.country ?? "");
       setEmail(auth.user.email ?? "");
-      if (data?.account_type === "provider") {
+      if (p.account_type === "provider") {
         const { data: rows, error: listingError } = await supabase.from("services").select("id,title,status,city,country").eq("provider_id", auth.user.id).order("created_at", { ascending: false }).limit(30);
         if (!active) return;
         if (listingError) Alert.alert("Listings unavailable", listingError.message);
