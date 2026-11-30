@@ -13,6 +13,26 @@ export default function AuthScreen({ onBack, onAuthenticated, initialAccountType
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
+  const [verificationEmail, setVerificationEmail] = useState("");
+  const [resending, setResending] = useState(false);
+
+  async function resendVerification() {
+    if (!supabase) return;
+    const targetEmail = (verificationEmail || email).trim().toLowerCase();
+    if (!targetEmail) { Alert.alert("Email required", "Enter your email address first."); return; }
+    setResending(true);
+    try {
+      const { error } = await supabase.auth.resend({ type: "signup", email: targetEmail });
+      if (error) throw error;
+      setVerificationEmail(targetEmail);
+      Alert.alert("Email requested", "A new verification email has been requested. Check your inbox and spam folder.");
+    } catch (e) {
+      const text = e instanceof Error ? e.message : "Could not resend the email. Please try again later.";
+      Alert.alert("Could not resend", text);
+    } finally {
+      setResending(false);
+    }
+  }
 
   async function submit() {
     if (!supabase) {
@@ -37,8 +57,9 @@ export default function AuthScreen({ onBack, onAuthenticated, initialAccountType
         if (data.session) {
           onAuthenticated();
         } else {
-          setMessage("Your account request was received. Check your email for the verification link, then return here to sign in.");
-          Alert.alert("Verify your email", "Supabase has been asked to send a verification email. Check your inbox and spam folder.");
+          setVerificationEmail(cleanEmail);
+          setMessage("Your account has been registered, but email verification is still required. Check your inbox and spam folder. You can request another verification email below.");
+          Alert.alert("Verify your email", "Your account was registered. Check your inbox and spam folder for the verification link.");
           setMode("signin");
         }
       } else {
@@ -48,6 +69,10 @@ export default function AuthScreen({ onBack, onAuthenticated, initialAccountType
       }
     } catch (e) {
       const text = e instanceof Error ? e.message : "Something went wrong. Please try again.";
+      if (text.toLowerCase().includes("email not confirmed")) {
+        setVerificationEmail(cleanEmail);
+        setMessage("This account is registered but its email has not been verified yet. Request a fresh verification email below.");
+      }
       Alert.alert(mode === "signup" ? "Sign-up failed" : "Sign-in failed", text);
     } finally {
       setLoading(false);
@@ -80,6 +105,9 @@ export default function AuthScreen({ onBack, onAuthenticated, initialAccountType
       <Text style={styles.label}>Password</Text>
       <TextInput value={password} onChangeText={setPassword} placeholder="At least 8 characters" style={styles.input} secureTextEntry autoCapitalize="none" />
       {!!message && <Text style={styles.message}>{message}</Text>}
+      {!!verificationEmail && <TouchableOpacity onPress={resendVerification} disabled={resending} style={styles.resend}>
+        <Text style={styles.resendText}>{resending ? "Sending..." : "Resend verification email"}</Text>
+      </TouchableOpacity>
       <TouchableOpacity style={[styles.submit, loading && styles.disabled]} onPress={submit} disabled={loading}>
         {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.submitText}>{mode === "signup" ? "Create account" : "Sign in"}</Text>}
       </TouchableOpacity>
@@ -109,5 +137,6 @@ const styles = StyleSheet.create({
   disabled: { opacity: 0.65 }, submitText: { color: "#fff", fontWeight: "800", fontSize: 15 },
   switch: { alignItems: "center", padding: 18 }, switchText: { color: "#64756D", fontSize: 13 }, switchLink: { color: "#087F5B", fontWeight: "800" },
   message: { color: "#087F5B", backgroundColor: "#E7F4EE", borderRadius: 12, padding: 12, marginTop: 14, fontSize: 12, lineHeight: 18 },
+  resend: { alignItems: "center", paddingVertical: 12 }, resendText: { color: "#087F5B", fontWeight: "800", fontSize: 13 },
   footnote: { color: "#91A099", textAlign: "center", fontSize: 10, lineHeight: 16, marginTop: 12 },
 });
