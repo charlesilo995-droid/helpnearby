@@ -5,13 +5,16 @@ import HomeScreen from "./src/screens/HomeScreen";
 import AuthScreen from "./src/screens/AuthScreen";
 
 type AccountType = "customer" | "provider";
+type AuthMode = "signin" | "signup";
 
 export default function App() {
   const [screen, setScreen] = useState<"home" | "auth">("home");
   const [accountType, setAccountType] = useState<AccountType>("customer");
+  const [authMode, setAuthMode] = useState<AuthMode>("signin");
 
-  function openAuth(type: AccountType) {
+  function openAuth(type: AccountType, mode: AuthMode) {
     setAccountType(type);
+    setAuthMode(mode);
     setScreen("auth");
   }
 
@@ -21,7 +24,7 @@ export default function App() {
       {screen === "home" ? (
         <HomeScreen onOpenAuth={openAuth} />
       ) : (
-        <AuthScreen onBack={() => setScreen("home")} onAuthenticated={() => setScreen("home")} initialAccountType={accountType} />
+        <AuthScreen onBack={() => setScreen("home")} onAuthenticated={() => setScreen("home")} initialAccountType={accountType} initialMode={authMode} />
       )}
     </SafeAreaView>
   );
