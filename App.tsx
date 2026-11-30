@@ -16,6 +16,8 @@ export default function App() {
   const [authMode, setAuthMode] = useState<AuthMode>("signin");
 
   const goHome = useCallback(() => setScreen("home"), []);
+  const goProfile = useCallback(() => setScreen("profile"), []);
+  const goProvider = useCallback(() => setScreen("provider"), []);
 
   function openAuth(type: AccountType, mode: AuthMode) {
     setAccountType(type);
@@ -27,15 +29,13 @@ export default function App() {
     <SafeAreaView style={styles.safe}>
       <StatusBar style="dark" />
       {screen === "home" ? (
-        <HomeScreen onOpenAuth={openAuth} onOpenProfile={() => setScreen("profile")} />
+        <HomeScreen onOpenAuth={openAuth} onOpenProfile={goProfile} />
       ) : screen === "auth" ? (
-        <AuthScreen onBack={() => setScreen("home")} onAuthenticated={() => setScreen("profile")} initialAccountType={accountType} initialMode={authMode} />
+        <AuthScreen onBack={goHome} onAuthenticated={goProfile} initialAccountType={accountType} initialMode={authMode} />
+      ) : screen === "profile" ? (
+        <ProfileScreen onBack={goHome} onSignedOut={goHome} onManageServices={goProvider} />
       ) : (
-        {screen === "profile" ? (
-        <ProfileScreen onBack={goHome} onSignedOut={goHome} onManageServices={() => setScreen("provider")} />
-      ) : (
-        <ProviderScreen onBack={() => setScreen("profile")} />
-      )}
+        <ProviderScreen onBack={goProfile} />
       )}
     </SafeAreaView>
   );
