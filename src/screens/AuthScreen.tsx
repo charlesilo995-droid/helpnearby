@@ -5,6 +5,11 @@ import { supabase } from "../lib/supabase";
 type AccountType = "customer" | "provider";
 type Props = { onBack: () => void; onAuthenticated: () => void; initialAccountType?: AccountType; initialMode?: "signin" | "signup" };
 
+const authRedirectUrl = () =>
+  Platform.OS === "web" && typeof window !== "undefined"
+    ? window.location.origin
+    : "helpnearby://";
+
 export default function AuthScreen({ onBack, onAuthenticated, initialAccountType = "customer", initialMode = "signup" }: Props) {
   const [mode, setMode] = useState<"signin" | "signup">(initialMode);
   const [accountType, setAccountType] = useState<AccountType>(initialAccountType);
@@ -22,7 +27,7 @@ export default function AuthScreen({ onBack, onAuthenticated, initialAccountType
     if (!targetEmail) { Alert.alert("Email required", "Enter your email address first."); return; }
     setResending(true);
     try {
-      const { error } = await supabase.auth.resend({ type: "signup", email: targetEmail, options: { emailRedirectTo: "https://helpnearby-charles-ea15.vercel.app" } });
+      const { error } = await supabase.auth.resend({ type: "signup", email: targetEmail, options: { emailRedirectTo: authRedirectUrl() } });
       if (error) throw error;
       setVerificationEmail(targetEmail);
       Alert.alert("Email requested", "A new verification email has been requested. Check your inbox and spam folder.");
@@ -51,7 +56,7 @@ export default function AuthScreen({ onBack, onAuthenticated, initialAccountType
         const { data, error } = await supabase.auth.signUp({
           email: cleanEmail,
           password,
-          options: { data: { display_name: name.trim(), account_type: accountType }, emailRedirectTo: "https://helpnearby-charles-ea15.vercel.app" },
+          options: { data: { display_name: name.trim(), account_type: accountType }, emailRedirectTo: authRedirectUrl() },
         });
         if (error) throw error;
         if (data.session) {
