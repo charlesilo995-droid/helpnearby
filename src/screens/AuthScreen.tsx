@@ -73,12 +73,20 @@ export default function AuthScreen({ onBack, onAuthenticated, initialAccountType
         onAuthenticated();
       }
     } catch (e) {
-      const text = e instanceof Error ? e.message : "Something went wrong. Please try again.";
-      if (text.toLowerCase().includes("email not confirmed")) {
+      const errorText = e instanceof Error ? e.message : "Something went wrong. Please try again.";
+      const normalizedError = errorText.toLowerCase();
+      if (normalizedError.includes("email rate limit") || normalizedError.includes("over_email_send_rate_limit")) {
         setVerificationEmail(cleanEmail);
-        setMessage("This account is registered but its email has not been verified yet. Request a fresh verification email below.");
+        setMessage("Supabase has temporarily limited verification emails. Your account may already exist. Please stop retrying for now; repeated attempts will keep hitting the limit. Try again after the limit resets, or sign in if you have already verified your email.");
+        Alert.alert("Verification email limit reached", "Too many verification emails were requested. Your account may already exist. Please wait before requesting another email.");
+      } else if (normalizedError.includes("email not confirmed")) {
+        setVerificationEmail(cleanEmail);
+        setMessage("This account is registered but its email has not been verified yet. Request a fresh verification email when email sending is available.");
+        Alert.alert("Verify your email", "This account exists, but email verification is still required.");
+      } else {
+        setMessage(errorText);
+        Alert.alert(mode === "signup" ? "Sign-up failed" : "Sign-in failed", errorText);
       }
-      Alert.alert(mode === "signup" ? "Sign-up failed" : "Sign-in failed", text);
     } finally {
       setLoading(false);
     }
