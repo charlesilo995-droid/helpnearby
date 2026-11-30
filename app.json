@@ -1,0 +1,20 @@
+{
+  "expo": {
+    "name": "HelpNearby",
+    "slug": "helpnearby",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "scheme": "helpnearby",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.helpnearby.app"
+    },
+    "android": {
+      "package": "com.helpnearby.app"
+    },
+    "web": {
+      "bundler": "metro"
+    }
+  }
+}
