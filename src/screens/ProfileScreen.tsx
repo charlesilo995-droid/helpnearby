@@ -5,9 +5,9 @@ import { supabase } from "../lib/supabase";
 type Profile = { id: string; display_name: string | null; account_type: "customer" | "provider"; phone: string | null; bio: string | null; city: string | null; region: string | null; country: string | null };
 type Listing = { id: string; title: string; status: string; city: string | null; country: string | null };
 
-type Props = { onBack: () => void; onSignedOut: () => void };
+type Props = { onBack: () => void; onSignedOut: () => void; onManageServices: () => void };
 
-export default function ProfileScreen({ onBack, onSignedOut }: Props) {
+export default function ProfileScreen({ onBack, onSignedOut, onManageServices }: Props) {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [listings, setListings] = useState<Listing[]>([]);
   const [name, setName] = useState("");
@@ -84,6 +84,7 @@ export default function ProfileScreen({ onBack, onSignedOut }: Props) {
     </View>
     {profile.account_type === "provider" && <View style={styles.dashboard}>
       <Text style={styles.sectionTitle}>Provider dashboard</Text>
+      <TouchableOpacity style={styles.manageButton} onPress={onManageServices}><Text style={styles.manageButtonText}>Create and manage services  →</Text></TouchableOpacity>
       <Text style={styles.muted}>A quick overview of your services.</Text>
       <View style={styles.stats}>
         <View style={styles.stat}><Text style={styles.statNumber}>{listings.length}</Text><Text style={styles.statLabel}>Total listings</Text></View>
@@ -92,7 +93,7 @@ export default function ProfileScreen({ onBack, onSignedOut }: Props) {
       </View>
       <Text style={styles.sectionTitle}>My services</Text>
       {listings.length === 0 ? <Text style={styles.empty}>You haven't published a service yet. Your services will appear here.</Text> : listings.map(item => <View key={item.id} style={styles.listing}><View style={{ flex: 1 }}><Text style={styles.cardTitle}>{item.title}</Text><Text style={styles.muted}>{[item.city, item.country].filter(Boolean).join(", ") || "Location not set"}</Text></View><Text style={[styles.status, item.status === "active" ? styles.active : styles.inactive]}>{item.status}</Text></View>)}
-      <Text style={styles.note}>Booking requests and service publishing are the next provider tools to connect.</Text>
+      <Text style={styles.note}>Manage your public service listings from the provider workspace.</Text>
     </View>}
     <View style={styles.formCard}>
       <Text style={styles.sectionTitle}>Personal information</Text>
@@ -117,6 +118,7 @@ const styles = StyleSheet.create({
   avatar: { width: 54, height: 54, borderRadius: 18, backgroundColor: "#E7F4EE", alignItems: "center", justifyContent: "center" }, avatarText: { color: "#087F5B", fontSize: 24, fontWeight: "800" },
   cardTitle: { color: "#10231D", fontSize: 15, fontWeight: "800" }, muted: { color: "#71817B", fontSize: 12, marginTop: 4 }, role: { color: "#087F5B", fontSize: 9, fontWeight: "900", letterSpacing: 1, marginTop: 7 },
   dashboard: { backgroundColor: "#E7F4EE", borderRadius: 18, padding: 18, marginBottom: 18 }, sectionTitle: { color: "#10231D", fontSize: 18, fontWeight: "800", marginBottom: 6 },
+  manageButton: { backgroundColor: "#087F5B", borderRadius: 12, padding: 13, alignItems: "center", marginTop: 14 }, manageButtonText: { color: "#fff", fontSize: 12, fontWeight: "800" },
   stats: { flexDirection: "row", gap: 9, marginVertical: 17 }, stat: { flex: 1, backgroundColor: "#fff", borderRadius: 13, padding: 12, alignItems: "center" }, statNumber: { color: "#087F5B", fontSize: 23, fontWeight: "900" }, statLabel: { color: "#71817B", fontSize: 10, marginTop: 3 },
   listing: { flexDirection: "row", alignItems: "center", backgroundColor: "#fff", borderRadius: 12, padding: 13, marginTop: 9 }, status: { fontSize: 10, fontWeight: "900", textTransform: "uppercase" }, active: { color: "#087F5B" }, inactive: { color: "#8A6A2C" },
   empty: { color: "#71817B", fontSize: 12, lineHeight: 18, backgroundColor: "#fff", padding: 14, borderRadius: 12, marginTop: 10 }, note: { color: "#52665D", fontSize: 11, lineHeight: 17, marginTop: 14 },
