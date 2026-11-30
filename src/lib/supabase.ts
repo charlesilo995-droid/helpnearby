@@ -12,7 +12,7 @@ export const supabase: SupabaseClient | null =
           storage: typeof localStorage !== 'undefined' ? localStorage : undefined,
           autoRefreshToken: true,
           persistSession: true,
-          detectSessionInUrl: false,
+          detectSessionInUrl: true,
         },
       })
     : null;
