@@ -107,7 +107,7 @@ export default function AuthScreen({ onBack, onAuthenticated, initialAccountType
       {!!message && <Text style={styles.message}>{message}</Text>}
       {!!verificationEmail && <TouchableOpacity onPress={resendVerification} disabled={resending} style={styles.resend}>
         <Text style={styles.resendText}>{resending ? "Sending..." : "Resend verification email"}</Text>
-      </TouchableOpacity>
+      </TouchableOpacity>}
       <TouchableOpacity style={[styles.submit, loading && styles.disabled]} onPress={submit} disabled={loading}>
         {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.submitText}>{mode === "signup" ? "Create account" : "Sign in"}</Text>}
       </TouchableOpacity>
