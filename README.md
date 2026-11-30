@@ -1,6 +1,6 @@
 # HelpNearby
 
-A worldwide marketplace that helps people discover and book trusted local service providers.
+A worldwide marketplace that helps people discover and book local service providers.
 
 ## Platforms
 - Web
@@ -10,7 +10,7 @@ A worldwide marketplace that helps people discover and book trusted local servic
 ## Technology
 - Expo SDK 58 / React Native
 - TypeScript
-- Supabase (authentication and database)
+- Supabase Auth and Postgres
 - GitHub for version control
 
 ## Product areas
@@ -21,13 +21,20 @@ A worldwide marketplace that helps people discover and book trusted local servic
 - Customer/provider messaging
 - Reviews and favourites
 
-## Getting started
+## Current build status
+- Home screen reads service categories and active service listings from Supabase.
+- Search and category filtering run against the loaded service listings.
+- Supabase client is configured for persistent sessions using Expo SQLite.
+- Authentication screens, provider publishing, bookings and messaging are still being implemented.
+- The database currently has 11 service categories and no active service listings yet.
+
+## Local setup
 1. Install Node.js 22.13 or newer.
 2. Run `npm install`.
-3. Copy `.env.example` to `.env` and add the Supabase project URL and publishable key.
-4. Run `npm run start`.
+3. Copy `.env.example` to `.env`.
+4. In the HelpNearby Supabase dashboard, open **Project Settings → API Keys** and copy the Project URL and **Publishable key** into the matching variables in `.env`.
+5. Run `npm run start` and open the project in Expo Go.
 
-Never commit `.env`, access tokens, Supabase secret keys, or service-role keys.
+For EAS builds, add the same two `EXPO_PUBLIC_` variables to the Expo project's environment settings for the environments you build.
 
-## Backend
-The HelpNearby Supabase project is maintained separately. Frontend authorization must always be enforced by Supabase Row Level Security; never rely on UI checks alone.
+Never commit `.env`, access tokens, Supabase secret keys, or service-role keys. A publishable key is intended for client apps; Row Level Security must protect every exposed table.
