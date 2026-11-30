@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaView, StyleSheet } from "react-native";
 import HomeScreen from "./src/screens/HomeScreen";
@@ -14,6 +14,8 @@ export default function App() {
   const [accountType, setAccountType] = useState<AccountType>("customer");
   const [authMode, setAuthMode] = useState<AuthMode>("signin");
 
+  const goHome = useCallback(() => setScreen("home"), []);
+
   function openAuth(type: AccountType, mode: AuthMode) {
     setAccountType(type);
     setAuthMode(mode);
@@ -28,7 +30,7 @@ export default function App() {
       ) : screen === "auth" ? (
         <AuthScreen onBack={() => setScreen("home")} onAuthenticated={() => setScreen("profile")} initialAccountType={accountType} initialMode={authMode} />
       ) : (
-        <ProfileScreen onBack={() => setScreen("home")} onSignedOut={() => setScreen("home")} />
+        <ProfileScreen onBack={goHome} onSignedOut={goHome} />
       )}
     </SafeAreaView>
   );
