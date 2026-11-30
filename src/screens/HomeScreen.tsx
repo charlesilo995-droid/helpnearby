@@ -7,9 +7,9 @@ type Service = { id: string; title: string; description: string; price: number; 
 
 const icons: Record<string, string> = { cleaning: "🧹", repairs: "🔧", moving: "🚚", gardening: "🌿", beauty: "💇", tutoring: "📚", "pet-care": "🐾" };
 
-type HomeScreenProps = { onOpenAuth: (accountType: "customer" | "provider", mode: "signin" | "signup") => void };
+type HomeScreenProps = { onOpenAuth: (accountType: "customer" | "provider", mode: "signin" | "signup") => void; onOpenProfile: () => void };
 
-export default function HomeScreen({ onOpenAuth }: HomeScreenProps) {
+export default function HomeScreen({ onOpenAuth, onOpenProfile }: HomeScreenProps) {
   const [search, setSearch] = useState("");
   const [categories, setCategories] = useState<Category[]>([]);
   const [services, setServices] = useState<Service[]>([]);
@@ -44,7 +44,7 @@ export default function HomeScreen({ onOpenAuth }: HomeScreenProps) {
     <View style={styles.header}>
       <View style={styles.logo}><Text style={styles.logoText}>H</Text></View>
       <View style={{ flex: 1, marginLeft: 10 }}><Text style={styles.brand}>HelpNearby</Text><Text style={styles.tagline}>Local help. Wherever you are.</Text></View>
-      <TouchableOpacity style={styles.outlineButton} onPress={() => onOpenAuth("customer", "signin")}><Text style={styles.greenText}>Sign in</Text></TouchableOpacity>
+      <View style={{ flexDirection: "row", gap: 8 }}><TouchableOpacity style={styles.outlineButton} onPress={() => onOpenAuth("customer", "signin")}><Text style={styles.greenText}>Sign in</Text></TouchableOpacity><TouchableOpacity style={styles.outlineButton} onPress={onOpenProfile}><Text style={styles.greenText}>My account</Text></TouchableOpacity></View>
     </View>
     <View style={styles.hero}>
       <Text style={styles.eyebrow}>YOUR NEIGHBOURHOOD, CONNECTED</Text>
