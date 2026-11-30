@@ -12,6 +12,7 @@ A worldwide marketplace that helps people discover and book local service provid
 - TypeScript
 - Supabase Auth and Postgres
 - GitHub for version control
+- Cloudflare Pages for web hosting
 
 ## Product areas
 - Discover services by category and location
@@ -28,8 +29,11 @@ A worldwide marketplace that helps people discover and book local service provid
 - Authentication screens, provider publishing, bookings and messaging are still being implemented.
 - The database currently has 11 service categories and no active service listings yet.
 
+## Web deployment
+Cloudflare Pages builds the Expo web app with `npm run build` and publishes the `dist` directory. The Cloudflare project supplies `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` as build environment variables.
+
 ## Local setup
-1. Install Node.js 22.13 or newer.
+1. Install Node.js 22 or newer.
 2. Run `npm install`.
 3. Copy `.env.example` to `.env`.
 4. In the HelpNearby Supabase dashboard, open **Project Settings → API Keys** and copy the Project URL and **Publishable key** into the matching variables in `.env`.
