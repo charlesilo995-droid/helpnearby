@@ -3,10 +3,10 @@ import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, ScrollView, S
 import { supabase } from "../lib/supabase";
 
 type AccountType = "customer" | "provider";
-type Props = { onBack: () => void; onAuthenticated: () => void; initialAccountType?: AccountType };
+type Props = { onBack: () => void; onAuthenticated: () => void; initialAccountType?: AccountType; initialMode?: "signin" | "signup" };
 
-export default function AuthScreen({ onBack, onAuthenticated, initialAccountType = "customer" }: Props) {
-  const [mode, setMode] = useState<"signin" | "signup">("signup");
+export default function AuthScreen({ onBack, onAuthenticated, initialAccountType = "customer", initialMode = "signup" }: Props) {
+  const [mode, setMode] = useState<"signin" | "signup">(initialMode);
   const [accountType, setAccountType] = useState<AccountType>(initialAccountType);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
