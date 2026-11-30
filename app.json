@@ -6,6 +6,9 @@
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
     "scheme": "helpnearby",
+    "plugins": [
+      "expo-sqlite"
+    ],
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.helpnearby.app"
