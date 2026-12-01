@@ -45,7 +45,7 @@ export default function AuthScreen({ onBack, onAuthenticated, initialAccountType
   async function submit() {
     if (!supabase) { notify("Connection needed", "HelpNearby needs its Supabase URL and publishable key configured.", "error"); return; }
     const cleanEmail = email.trim().toLowerCase();
-    if (mode !== "reset" && mode !== "recovery" && (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail))) {
+    if (mode !== "reset" && (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail))) {
       notify("Check your email", "Enter a valid email address.", "error"); return;
     }
     if (mode === "signup" && !name.trim()) { notify("Your name", "Enter your name to create your account.", "error"); return; }
@@ -118,7 +118,7 @@ export default function AuthScreen({ onBack, onAuthenticated, initialAccountType
         </View>
         <Text style={styles.label}>Full name</Text><TextInput value={name} onChangeText={setName} placeholder="Your name" style={styles.input} autoCapitalize="words" returnKeyType="next" />
       </>}
-      {mode !== "reset" && mode !== "recovery" && <>
+      {mode !== "reset" && <>
         <Text style={styles.label}>Email address</Text><TextInput value={email} onChangeText={setEmail} placeholder="you@example.com" style={styles.input} keyboardType="email-address" autoCapitalize="none" autoCorrect={false} autoComplete="email" returnKeyType="next" />
       </>}
       {mode !== "recovery" && <>
